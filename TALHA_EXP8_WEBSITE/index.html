@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM — Timepieces of Distinction</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #8A6B2A;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #181818;
+    --dark3: #222222;
+    --cream: #F5F0E8;
+    --cream2: #EDE7D9;
+    --text-muted: #888;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Montserrat', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s;
+  }
+  body.hovering .cursor { width: 14px; height: 14px; background: var(--gold-light); }
+  body.hovering .cursor-ring { width: 52px; height: 52px; opacity: 0.3; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+    transition: padding 0.4s ease, background 0.4s ease;
+  }
+  nav.scrolled {
+    padding: 18px 60px;
+    background: rgba(10,10,10,0.97);
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+  .nav-cta {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--gold-dim);
+    padding: 10px 24px; text-decoration: none;
+    transition: background 0.3s, color 0.3s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--black); }
+
+  /* HERO */
+  .hero {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+  }
+  .hero-left {
+    padding: 0 0 0 60px;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+  }
+  .hero-tag {
+    font-size: 11px; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-tag::before { content: ''; width: 48px; height: 1px; background: var(--gold); }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 6vw, 88px);
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    color: var(--cream);
+  }
+  .hero-title em { font-style: italic; color: var(--gold-light); }
+  .hero-sub {
+    font-size: 13px; line-height: 1.9; letter-spacing: 0.06em;
+    color: var(--text-muted); max-width: 380px; margin-bottom: 52px;
+  }
+  .hero-btns { display: flex; gap: 20px; align-items: center; }
+  .btn-primary {
+    background: var(--gold); color: var(--black);
+    font-family: var(--font-body); font-size: 11px; font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 16px 40px; text-decoration: none;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-ghost {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none; opacity: 0.6;
+    display: flex; align-items: center; gap: 10px;
+    transition: opacity 0.3s, gap 0.3s;
+  }
+  .btn-ghost:hover { opacity: 1; gap: 16px; }
+  .btn-ghost::after { content: '→'; font-size: 14px; }
+
+  /* Watch SVG illustration */
+  .hero-right {
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 2;
+    animation: fadeIn 1.6s ease forwards;
+    opacity: 0;
+  }
+  .watch-wrap {
+    position: relative;
+    width: 360px; height: 440px;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(-3deg); }
+    50% { transform: translateY(-18px) rotate(-3deg); }
+  }
+  .watch-glow {
+    position: absolute;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.18) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    filter: blur(30px);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.7;} 50%{opacity:1;} }
+
+  /* STATS BAR */
+  .stats-bar {
+    border-top: 1px solid rgba(201,168,76,0.12);
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--dark);
+  }
+  .stat-item {
+    padding: 48px 40px;
+    border-right: 1px solid rgba(201,168,76,0.1);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--font-display); font-size: 52px; font-weight: 300;
+    color: var(--gold); line-height: 1; margin-bottom: 10px;
+  }
+  .stat-label {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* COLLECTIONS */
+  .section { padding: 120px 60px; }
+  .section-header { margin-bottom: 72px; }
+  .section-tag {
+    font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-tag::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--gold-dim); }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(36px, 4vw, 58px);
+    font-weight: 300; line-height: 1.1; color: var(--cream);
+  }
+  .section-title em { font-style: italic; color: var(--gold-light); }
+
+  .collection-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  }
+  .collection-card {
+    position: relative; overflow: hidden;
+    aspect-ratio: 3/4;
+    background: var(--dark2);
+    cursor: none;
+  }
+  .collection-card:first-child { grid-row: span 2; aspect-ratio: auto; }
+  .card-bg {
+    position: absolute; inset: 0;
+    background: var(--dark3);
+    transition: transform 0.7s ease;
+  }
+  .collection-card:hover .card-bg { transform: scale(1.04); }
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, transparent 50%);
+  }
+  .card-number {
+    position: absolute; top: 28px; left: 28px;
+    font-family: var(--font-display); font-size: 13px; font-weight: 400;
+    color: rgba(201,168,76,0.5); letter-spacing: 0.15em;
+  }
+  .card-content {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 32px;
+    transform: translateY(8px);
+    transition: transform 0.4s ease;
+  }
+  .collection-card:hover .card-content { transform: translateY(0); }
+  .card-name {
+    font-family: var(--font-display); font-size: 28px; font-weight: 300;
+    color: var(--cream); margin-bottom: 8px; line-height: 1.2;
+  }
+  .card-price {
+    font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 16px;
+  }
+  .card-link {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--cream); text-decoration: none; opacity: 0;
+    transition: opacity 0.4s 0.1s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-link::after { content: '→'; }
+  .collection-card:hover .card-link { opacity: 0.7; }
+
+  /* Watch face SVG inside cards */
+  .card-watch {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -52%);
+    opacity: 0.55;
+    transition: opacity 0.4s, transform 0.5s ease;
+  }
+  .collection-card:hover .card-watch { opacity: 0.75; transform: translate(-50%, -56%); }
+
+  /* CRAFTSMANSHIP */
+  .craft-section {
+    background: var(--dark);
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 640px;
+  }
+  .craft-left {
+    padding: 100px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .craft-right {
+    position: relative; overflow: hidden;
+    background: var(--dark2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .craft-detail-list { margin-top: 52px; display: flex; flex-direction: column; gap: 32px; }
+  .craft-item { display: flex; gap: 24px; align-items: flex-start; }
+  .craft-num {
+    font-family: var(--font-display); font-size: 36px; font-weight: 300;
+    color: var(--gold-dim); line-height: 1; min-width: 48px;
+  }
+  .craft-item-text h4 {
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--cream); margin-bottom: 8px; font-weight: 400;
+  }
+  .craft-item-text p {
+    font-size: 13px; line-height: 1.8; color: var(--text-muted);
+  }
+
+  /* TESTIMONIALS */
+  .testimonials { padding: 120px 60px; background: var(--black); }
+  .test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 72px; }
+  .test-card {
+    background: var(--dark); padding: 48px 40px;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    transition: border-color 0.3s;
+  }
+  .test-card:hover { border-color: var(--gold); }
+  .test-quote {
+    font-family: var(--font-display); font-style: italic;
+    font-size: 20px; line-height: 1.6; color: var(--cream);
+    margin-bottom: 36px;
+  }
+  .test-author {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold);
+  }
+  .test-role { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .stars { color: var(--gold); font-size: 12px; margin-bottom: 24px; letter-spacing: 4px; }
+
+  /* CTA */
+  .cta-section {
+    padding: 160px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--dark);
+  }
+  .cta-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .cta-title {
+    font-family: var(--font-display); font-size: clamp(42px, 6vw, 82px);
+    font-weight: 300; line-height: 1.1; margin-bottom: 32px;
+    position: relative; z-index: 1;
+  }
+  .cta-sub {
+    font-size: 13px; color: var(--text-muted); letter-spacing: 0.08em;
+    margin-bottom: 60px; position: relative; z-index: 1;
+  }
+  .cta-btns { display: flex; gap: 20px; justify-content: center; position: relative; z-index: 1; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    padding: 72px 60px 40px;
+  }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; margin-bottom: 60px; }
+  .footer-brand-name {
+    font-family: var(--font-display); font-size: 28px; font-weight: 600;
+    color: var(--gold); letter-spacing: 0.2em; margin-bottom: 20px;
+  }
+  .footer-tagline {
+    font-size: 13px; line-height: 1.9; color: var(--text-muted); max-width: 260px;
+  }
+  .footer-col h5 {
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px; font-weight: 400;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col a {
+    font-size: 13px; color: var(--text-muted); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-col a:hover { color: var(--cream); }
+  .footer-bottom {
+    border-top: 1px solid rgba(201,168,76,0.08);
+    padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy { font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Ticker */
+  .ticker {
+    background: var(--gold); overflow: hidden; padding: 10px 0;
+    white-space: nowrap;
+  }
+  .ticker-inner {
+    display: inline-flex; gap: 0;
+    animation: ticker 22s linear infinite;
+  }
+  .ticker-item {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--black); padding: 0 40px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .ticker-item::after { content: '◆'; font-size: 7px; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+  /* Divider */
+  .divider { width: 60px; height: 1px; background: var(--gold-dim); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">AURUM</a>
+  <ul class="nav-links">
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#craft">Craftsmanship</a></li>
+    <li><a href="#heritage">Heritage</a></li>
+    <li><a href="#contact">Ateliers</a></li>
+  </ul>
+  <a href="#" class="nav-cta">Enquire</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-left">
+    <div class="hero-tag">Est. 1887 · Geneva</div>
+    <h1 class="hero-title">
+      Time is the<br>only true<br><em>luxury.</em>
+    </h1>
+    <p class="hero-sub">Each Aurum timepiece is a testament to centuries of horological mastery — conceived in Geneva, assembled by hand, worn for generations.</p>
+    <div class="hero-btns">
+      <a href="#collections" class="btn-primary">Explore Collection</a>
+      <a href="#craft" class="btn-ghost">Our Heritage</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="watch-wrap">
+      <div class="watch-glow"></div>
+      <svg width="320" height="400" viewBox="0 0 320 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Strap top -->
+        <rect x="130" y="10" width="60" height="95" rx="8" fill="#1A1A1A" stroke="#C9A84C" stroke-width="0.5"/>
+        <line x1="145" y1="30" x2="175" y2="30" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.5"/>
+        <line x1="145" y1="45" x2="175" y2="45" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.5"/>
+        <line x1="145" y1="60" x2="175" y2="60" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.5"/>
+        <!-- Strap bottom -->
+        <rect x="130" y="295" width="60" height="95" rx="8" fill="#1A1A1A" stroke="#C9A84C" stroke-width="0.5"/>
+        <line x1="145" y1="330" x2="175" y2="330" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.5"/>
+        <line x1="145" y1="345" x2="175" y2="345" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.5"/>
+        <line x1="145" y1="360" x2="175" y2="360" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.5"/>
+        <!-- Case outer -->
+        <circle cx="160" cy="200" r="110" fill="#0F0F0F" stroke="#C9A84C" stroke-width="1.5"/>
+        <!-- Case bezel -->
+        <circle cx="160" cy="200" r="104" fill="none" stroke="#8A6B2A" stroke-width="0.5"/>
+        <!-- Dial ring -->
+        <circle cx="160" cy="200" r="95" fill="#111111" stroke="#C9A84C" stroke-width="0.5"/>
+        <!-- Subdial -->
+        <circle cx="160" cy="240" r="22" fill="#0D0D0D" stroke="#C9A84C" stroke-width="0.5" stroke-opacity="0.4"/>
+        <!-- Minute markers -->
+        <g stroke="#C9A84C" stroke-opacity="0.5">
+          <line x1="160" y1="111" x2="160" y2="120" stroke-width="1.5"/>
+          <line x1="197" y1="120" x2="193" y2="128" stroke-width="1"/>
+          <line x1="225" y1="148" x2="218" y2="153" stroke-width="1"/>
+          <line x1="236" y1="188" x2="227" y2="190" stroke-width="1.5"/>
+          <line x1="225" y1="228" x2="219" y2="222" stroke-width="1"/>
+          <line x1="197" y1="255" x2="193" y2="248" stroke-width="1"/>
+          <line x1="160" y1="265" x2="160" y2="256" stroke-width="1.5"/>
+          <line x1="123" y1="255" x2="127" y2="248" stroke-width="1"/>
+          <line x1="95" y1="228" x2="101" y2="222" stroke-width="1"/>
+          <line x1="84" y1="188" x2="93" y2="190" stroke-width="1.5"/>
+          <line x1="95" y1="148" x2="102" y2="153" stroke-width="1"/>
+          <line x1="123" y1="120" x2="127" y2="128" stroke-width="1"/>
+        </g>
+        <!-- Hour indices -->
+        <g fill="#C9A84C">
+          <rect x="157" y="122" width="6" height="14" rx="1" opacity="0.9"/>
+          <rect x="218.5" y="152" width="14" height="5" rx="1" transform="rotate(30 218.5 155)" opacity="0.9"/>
+          <rect x="221.5" y="189" width="14" height="6" rx="1" opacity="0.9"/>
+          <rect x="218.5" y="218" width="14" height="5" rx="1" transform="rotate(-30 218.5 218)" opacity="0.9"/>
+          <rect x="157" y="252" width="6" height="14" rx="1" opacity="0.9"/>
+          <rect x="86" y="189" width="14" height="6" rx="1" opacity="0.9"/>
+          <rect x="87.5" y="152" width="14" height="5" rx="1" transform="rotate(-30 87.5 155)" opacity="0.9"/>
+          <rect x="87.5" y="218" width="14" height="5" rx="1" transform="rotate(30 87.5 218)" opacity="0.9"/>
+        </g>
+        <!-- Brand text -->
+        <text x="160" y="175" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11" fill="#C9A84C" letter-spacing="5" font-weight="400">AURUM</text>
+        <text x="160" y="188" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="5.5" fill="#888" letter-spacing="3">GENÈVE</text>
+        <!-- Hour hand -->
+        <line x1="160" y1="200" x2="160" y2="148" stroke="#F5F0E8" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Minute hand -->
+        <line x1="160" y1="200" x2="204" y2="165" stroke="#F5F0E8" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Second hand -->
+        <line x1="160" y1="200" x2="130" y2="220" stroke="#C9A84C" stroke-width="1" stroke-linecap="round"/>
+        <line x1="160" y1="200" x2="168" y2="148" stroke="#C9A84C" stroke-width="1" stroke-linecap="round"/>
+        <!-- Center dot -->
+        <circle cx="160" cy="200" r="4" fill="#C9A84C"/>
+        <circle cx="160" cy="200" r="2" fill="#0A0A0A"/>
+        <!-- Crown -->
+        <rect x="268" y="194" width="16" height="12" rx="3" fill="#1A1A1A" stroke="#C9A84C" stroke-width="0.5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-item">Swiss Made</span>
+    <span class="ticker-item">In-House Movement</span>
+    <span class="ticker-item">Lifetime Service</span>
+    <span class="ticker-item">Hand-Assembled</span>
+    <span class="ticker-item">137 Years of Excellence</span>
+    <span class="ticker-item">Geneva Seal Certified</span>
+    <span class="ticker-item">Swiss Made</span>
+    <span class="ticker-item">In-House Movement</span>
+    <span class="ticker-item">Lifetime Service</span>
+    <span class="ticker-item">Hand-Assembled</span>
+    <span class="ticker-item">137 Years of Excellence</span>
+    <span class="ticker-item">Geneva Seal Certified</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar reveal" id="collections">
+  <div class="stat-item">
+    <div class="stat-num" data-target="137">0</div>
+    <div class="stat-label">Years of Mastery</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="348">0</div>
+    <div class="stat-label">Components Per Watch</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="1200">0</div>
+    <div class="stat-label">Hours of Assembly</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num" data-target="18">0</div>
+    <div class="stat-label">Master Watchmakers</div>
+  </div>
+</div>
+
+<!-- COLLECTIONS -->
+<section class="section">
+  <div class="section-header reveal">
+    <div class="section-tag">The Collection</div>
+    <h2 class="section-title">Crafted for the<br><em>discerning few</em></h2>
+  </div>
+  <div class="collection-grid reveal">
+
+    <!-- Card 1 — large -->
+    <div class="collection-card">
+      <div class="card-bg" style="background: linear-gradient(135deg, #181818, #0F0F0F);"></div>
+      <div class="card-overlay"></div>
+      <svg class="card-watch" width="220" height="220" viewBox="0 0 220 220" fill="none">
+        <circle cx="110" cy="110" r="90" fill="#0D0D0D" stroke="#C9A84C" stroke-width="1"/>
+        <circle cx="110" cy="110" r="78" fill="none" stroke="#8A6B2A" stroke-width="0.5"/>
+        <text x="110" y="103" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="9" fill="#C9A84C" letter-spacing="4">AURUM</text>
+        <text x="110" y="115" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="4" fill="#666" letter-spacing="3">CHRONOGRAPH</text>
+        <line x1="110" y1="110" x2="110" y2="48" stroke="#F5F0E8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="110" y1="110" x2="152" y2="82" stroke="#F5F0E8" stroke-width="2" stroke-linecap="round"/>
+        <line x1="110" y1="110" x2="88" y2="140" stroke="#C9A84C" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="110" cy="110" r="4" fill="#C9A84C"/>
+        <g stroke="#C9A84C" stroke-opacity="0.6">
+          <line x1="110" y1="34" x2="110" y2="42" stroke-width="2"/>
+          <line x1="164" y1="56" x2="159" y2="63" stroke-width="1.5"/>
+          <line x1="186" y1="110" x2="178" y2="110" stroke-width="2"/>
+          <line x1="164" y1="164" x2="159" y2="157" stroke-width="1.5"/>
+          <line x1="110" y1="186" x2="110" y2="178" stroke-width="2"/>
+          <line x1="56" y1="164" x2="61" y2="157" stroke-width="1.5"/>
+          <line x1="34" y1="110" x2="42" y2="110" stroke-width="2"/>
+          <line x1="56" y1="56" x2="61" y2="63" stroke-width="1.5"/>
+        </g>
+        <circle cx="110" cy="145" r="16" fill="#0A0A0A" stroke="#C9A84C" stroke-width="0.5" stroke-opacity="0.5"/>
+        <circle cx="74" cy="110" r="12" fill="#0A0A0A" stroke="#C9A84C" stroke-width="0.5" stroke-opacity="0.5"/>
+      </svg>
+      <div class="card-number">01</div>
+      <div class="card-content">
+        <div class="card-name">Perpetuelle<br>Chronograph</div>
+        <div class="card-price">From CHF 48,000</div>
+        <a href="#" class="card-link">Discover</a>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="collection-card">
+      <div class="card-bg" style="background: linear-gradient(145deg, #141210, #0A0805);"></div>
+      <div class="card-overlay"></div>
+      <svg class="card-watch" width="160" height="160" viewBox="0 0 160 160" fill="none">
+        <circle cx="80" cy="80" r="64" fill="#0D0D0D" stroke="#E8C97A" stroke-width="1"/>
+        <circle cx="80" cy="80" r="56" fill="none" stroke="#8A6B2A" stroke-width="0.4"/>
+        <text x="80" y="75" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="6.5" fill="#E8C97A" letter-spacing="3">AURUM</text>
+        <text x="80" y="84" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="3" fill="#666" letter-spacing="2.5">TOURBILLON</text>
+        <line x1="80" y1="80" x2="80" y2="34" stroke="#F5F0E8" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="80" y1="80" x2="112" y2="62" stroke="#F5F0E8" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="80" cy="80" r="3" fill="#E8C97A"/>
+        <circle cx="80" cy="110" r="14" fill="none" stroke="#E8C97A" stroke-width="0.8" stroke-opacity="0.6"/>
+        <circle cx="80" cy="110" r="2" fill="#E8C97A" stroke-opacity="0.5"/>
+        <g stroke="#E8C97A" stroke-opacity="0.5">
+          <line x1="80" y1="20" x2="80" y2="27" stroke-width="1.5"/>
+          <line x1="120" y1="40" x2="116" y2="46" stroke-width="1"/>
+          <line x1="140" y1="80" x2="133" y2="80" stroke-width="1.5"/>
+          <line x1="120" y1="120" x2="116" y2="114" stroke-width="1"/>
+          <line x1="80" y1="140" x2="80" y2="133" stroke-width="1.5"/>
+          <line x1="40" y1="120" x2="44" y2="114" stroke-width="1"/>
+          <line x1="20" y1="80" x2="27" y2="80" stroke-width="1.5"/>
+          <line x1="40" y1="40" x2="44" y2="46" stroke-width="1"/>
+        </g>
+      </svg>
+      <div class="card-number">02</div>
+      <div class="card-content">
+        <div class="card-name">Grand Tourbillon</div>
+        <div class="card-price">From CHF 185,000</div>
+        <a href="#" class="card-link">Discover</a>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="collection-card">
+      <div class="card-bg" style="background: linear-gradient(145deg, #0F1214, #080B0D);"></div>
+      <div class="card-overlay"></div>
+      <svg class="card-watch" width="160" height="160" viewBox="0 0 160 160" fill="none">
+        <circle cx="80" cy="80" r="64" fill="#0D0D0D" stroke="#C9A84C" stroke-width="1"/>
+        <circle cx="80" cy="80" r="54" fill="none" stroke="#C9A84C" stroke-width="0.4" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+        <text x="80" y="72" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="6.5" fill="#C9A84C" letter-spacing="3">AURUM</text>
+        <text x="80" y="81" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="3" fill="#666" letter-spacing="2">MARINE</text>
+        <line x1="80" y1="80" x2="80" y2="34" stroke="#F5F0E8" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="80" y1="80" x2="106" y2="96" stroke="#F5F0E8" stroke-width="2" stroke-linecap="round"/>
+        <line x1="80" y1="80" x2="60" y2="96" stroke="#C9A84C" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="80" cy="80" r="3.5" fill="#C9A84C"/>
+        <g fill="#C9A84C" opacity="0.8">
+          <rect x="78" y="20" width="4" height="10" rx="1"/>
+          <rect x="78" y="130" width="4" height="10" rx="1"/>
+          <rect x="20" y="78" width="10" height="4" rx="1"/>
+          <rect x="130" y="78" width="10" height="4" rx="1"/>
+        </g>
+      </svg>
+      <div class="card-number">03</div>
+      <div class="card-content">
+        <div class="card-name">Marine Perpetual</div>
+        <div class="card-price">From CHF 26,500</div>
+        <a href="#" class="card-link">Discover</a>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="collection-card">
+      <div class="card-bg" style="background: linear-gradient(145deg, #100E08, #0A0805);"></div>
+      <div class="card-overlay"></div>
+      <svg class="card-watch" width="160" height="160" viewBox="0 0 160 160" fill="none">
+        <circle cx="80" cy="80" r="64" fill="#100E08" stroke="#E8C97A" stroke-width="1.2"/>
+        <circle cx="80" cy="80" r="58" fill="none" stroke="#8A6B2A" stroke-width="0.5"/>
+        <text x="80" y="73" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="7" fill="#E8C97A" letter-spacing="3">AURUM</text>
+        <text x="80" y="83" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="3.5" fill="#777" letter-spacing="2">CLASSIQUE</text>
+        <line x1="80" y1="80" x2="80" y2="36" stroke="#F5F0E8" stroke-width="3" stroke-linecap="round"/>
+        <line x1="80" y1="80" x2="118" y2="68" stroke="#F5F0E8" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="80" cy="80" r="4" fill="#E8C97A"/>
+        <g stroke="#E8C97A" stroke-opacity="0.7">
+          <line x1="80" y1="18" x2="80" y2="28" stroke-width="2"/>
+          <line x1="80" y1="132" x2="80" y2="142" stroke-width="2"/>
+          <line x1="18" y1="80" x2="28" y2="80" stroke-width="2"/>
+          <line x1="132" y1="80" x2="142" y2="80" stroke-width="2"/>
+          <line x1="125" y1="35" x2="118" y2="42" stroke-width="1"/>
+          <line x1="35" y1="35" x2="42" y2="42" stroke-width="1"/>
+          <line x1="125" y1="125" x2="118" y2="118" stroke-width="1"/>
+          <line x1="35" y1="125" x2="42" y2="118" stroke-width="1"/>
+        </g>
+      </svg>
+      <div class="card-number">04</div>
+      <div class="card-content">
+        <div class="card-name">Classique Heritage</div>
+        <div class="card-price">From CHF 19,800</div>
+        <a href="#" class="card-link">Discover</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CRAFT -->
+<div class="craft-section" id="craft">
+  <div class="craft-left reveal">
+    <div class="section-tag">The Art</div>
+    <h2 class="section-title">Where<br><em>precision</em><br>meets poetry</h2>
+    <div class="divider"></div>
+    <p style="font-size:13px;line-height:1.9;color:var(--text-muted);max-width:400px;">Every component is hand-finished to Geneva standards. Our master watchmakers dedicate entire careers to perfecting a single gesture — the art of beveling a bridge, the polishing of a pinion.</p>
+    <div class="craft-detail-list">
+      <div class="craft-item">
+        <div class="craft-num">01</div>
+        <div class="craft-item-text">
+          <h4>In-House Calibres</h4>
+          <p>Each movement is designed and manufactured entirely within our Geneva atelier, ensuring uncompromised precision and exclusivity.</p>
+        </div>
+      </div>
+      <div class="craft-item">
+        <div class="craft-num">02</div>
+        <div class="craft-item-text">
+          <h4>Geneva Seal</h4>
+          <p>All Aurum movements bear the coveted Poinçon de Genève — awarded only to timepieces meeting the highest standards of craftsmanship.</p>
+        </div>
+      </div>
+      <div class="craft-item">
+        <div class="craft-num">03</div>
+        <div class="craft-item-text">
+          <h4>300-Hour Testing</h4>
+          <p>Before leaving our atelier, every watch undergoes 300 hours of rigorous testing across temperature, pressure, and chronometric variance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="craft-right reveal">
+    <!-- Decorative movement schematic -->
+    <svg width="380" height="380" viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.6;">
+      <circle cx="190" cy="190" r="160" stroke="#C9A84C" stroke-width="0.5" stroke-opacity="0.3"/>
+      <circle cx="190" cy="190" r="130" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.2"/>
+      <circle cx="190" cy="190" r="100" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.15"/>
+      <!-- Gear 1 -->
+      <circle cx="190" cy="190" r="55" fill="none" stroke="#C9A84C" stroke-width="1" stroke-opacity="0.5"/>
+      <circle cx="190" cy="190" r="42" fill="none" stroke="#C9A84C" stroke-width="0.5" stroke-opacity="0.3"/>
+      <g stroke="#C9A84C" stroke-width="1.5" stroke-opacity="0.5">
+        <line x1="190" y1="135" x2="190" y2="145"/>
+        <line x1="190" y1="245" x2="190" y2="235"/>
+        <line x1="135" y1="190" x2="145" y2="190"/>
+        <line x1="245" y1="190" x2="235" y2="190"/>
+        <line x1="151" y1="151" x2="158" y2="158"/>
+        <line x1="229" y1="151" x2="222" y2="158"/>
+        <line x1="151" y1="229" x2="158" y2="222"/>
+        <line x1="229" y1="229" x2="222" y2="222"/>
+      </g>
+      <!-- Gear 2 -->
+      <circle cx="290" cy="130" r="32" fill="none" stroke="#C9A84C" stroke-width="0.8" stroke-opacity="0.4"/>
+      <circle cx="290" cy="130" r="22" fill="none" stroke="#C9A84C" stroke-width="0.4" stroke-opacity="0.3"/>
+      <g stroke="#C9A84C" stroke-width="1" stroke-opacity="0.4">
+        <line x1="290" y1="98" x2="290" y2="105"/>
+        <line x1="290" y1="162" x2="290" y2="155"/>
+        <line x1="258" y1="130" x2="265" y2="130"/>
+        <line x1="322" y1="130" x2="315" y2="130"/>
+      </g>
+      <!-- Gear 3 -->
+      <circle cx="100" cy="120" r="24" fill="none" stroke="#C9A84C" stroke-width="0.7" stroke-opacity="0.35"/>
+      <circle cx="100" cy="120" r="16" fill="none" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.25"/>
+      <!-- Gear 4 -->
+      <circle cx="260" cy="290" r="28" fill="none" stroke="#C9A84C" stroke-width="0.7" stroke-opacity="0.35"/>
+      <circle cx="260" cy="290" r="18" fill="none" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.2"/>
+      <!-- Connecting lines -->
+      <line x1="190" y1="190" x2="290" y2="130" stroke="#C9A84C" stroke-width="0.4" stroke-opacity="0.25" stroke-dasharray="4 4"/>
+      <line x1="190" y1="190" x2="100" y2="120" stroke="#C9A84C" stroke-width="0.4" stroke-opacity="0.25" stroke-dasharray="4 4"/>
+      <line x1="190" y1="190" x2="260" y2="290" stroke="#C9A84C" stroke-width="0.4" stroke-opacity="0.25" stroke-dasharray="4 4"/>
+      <!-- Center -->
+      <circle cx="190" cy="190" r="8" fill="#C9A84C" fill-opacity="0.3" stroke="#C9A84C" stroke-width="1"/>
+      <circle cx="190" cy="190" r="3" fill="#C9A84C" fill-opacity="0.7"/>
+      <!-- Cross hairs -->
+      <line x1="10" y1="190" x2="370" y2="190" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.1"/>
+      <line x1="190" y1="10" x2="190" y2="370" stroke="#C9A84C" stroke-width="0.3" stroke-opacity="0.1"/>
+      <!-- Decorative text -->
+      <text x="190" y="360" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7" fill="#C9A84C" fill-opacity="0.4" letter-spacing="6">CALIBRE AU-8870</text>
+    </svg>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials reveal">
+  <div class="section-header">
+    <div class="section-tag">What they say</div>
+    <h2 class="section-title">Worn by those<br>who <em>understand time</em></h2>
+  </div>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p class="test-quote">"An Aurum is not purchased — it is chosen. Mine chose me the moment I saw the Grand Tourbillon in Geneva. That was seventeen years ago."</p>
+      <div class="test-author">Alexandre Fontaine</div>
+      <div class="test-role">Collector, Paris</div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p class="test-quote">"The finishing on my Perpetuelle Chronograph is unlike anything I've encountered. Every angle, every surface speaks of devotion. This is living art."</p>
+      <div class="test-author">Hiroshi Tanaka</div>
+      <div class="test-role">Connoisseur, Tokyo</div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p class="test-quote">"I've worn many fine watches over the decades. None carry themselves with the quiet authority of an Aurum. It doesn't shout — it whispers legacy."</p>
+      <div class="test-author">Charlotte Ashworth</div>
+      <div class="test-role">Patron, London</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal">
+  <div class="cta-bg"></div>
+  <p style="font-size:11px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;position:relative;z-index:1;">Private Consultation</p>
+  <h2 class="cta-title">
+    Your timepiece<br><em>awaits.</em>
+  </h2>
+  <p class="cta-sub">Speak with a dedicated Aurum advisor. Bespoke commissions available.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-primary">Request Appointment</a>
+    <a href="#" class="btn-ghost">View All Collections</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">AURUM</div>
+      <p class="footer-tagline">Maison d'horlogerie fondée à Genève en 1887. Crafting instruments of time for those who understand its true value.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Collections</h5>
+      <ul>
+        <li><a href="#">Perpetuelle</a></li>
+        <li><a href="#">Grand Tourbillon</a></li>
+        <li><a href="#">Marine</a></li>
+        <li><a href="#">Classique</a></li>
+        <li><a href="#">Bespoke</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Maison</h5>
+      <ul>
+        <li><a href="#">Heritage</a></li>
+        <li><a href="#">Craftsmanship</a></li>
+        <li><a href="#">Ateliers</a></li>
+        <li><a href="#">Watchmakers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Service</h5>
+      <ul>
+        <li><a href="#">Ateliers Geneva</a></li>
+        <li><a href="#">Private Sales</a></li>
+        <li><a href="#">Authentication</a></li>
+        <li><a href="#">After-Sales</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2024 Aurum SA. All rights reserved. Geneva, Switzerland.</span>
+    <span class="footer-copy" style="color:var(--gold-dim);">Crafted with precision · Since 1887</span>
+  </div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  const hoverEls = document.querySelectorAll('a, button, .collection-card, input');
+  hoverEls.forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+  });
+  function animCursor() {
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCount(el, target, duration = 1800) {
+    let start = null;
+    const step = ts => {
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(eased * target).toLocaleString();
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  const statsObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const nums = e.target.querySelectorAll('[data-target]');
+        nums.forEach(n => animateCount(n, +n.dataset.target));
+        statsObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  statsObserver.observe(document.querySelector('.stats-bar'));
+
+  // Spinning watch hand (second hand simulation)
+  let deg = 0;
+  setInterval(() => {
+    deg += 6;
+    const secondLines = document.querySelectorAll('.hero-right svg line:nth-last-child(2), .hero-right svg line:last-child');
+  }, 1000);
+</script>
+</body>
+</html>
